@@ -1,0 +1,1357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>AM Lab Practicals — MIT AOE</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,300;0,400;0,500;0,600;1,400&family=DM+Serif+Display:ital@0;1&family=Figtree:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #0d0f14;
+    --surface: #13161e;
+    --surface2: #1a1e2a;
+    --surface3: #1f2433;
+    --border: #252b3b;
+    --border2: #2e3650;
+    --accent: #7c6af7;
+    --accent2: #5cd4f0;
+    --accent3: #f5c842;
+    --green: #4ade80;
+    --red: #f87171;
+    --text: #e2e8f0;
+    --text2: #94a3b8;
+    --text3: #64748b;
+    --mono: 'IBM Plex Mono', monospace;
+    --serif: 'DM Serif Display', serif;
+    --sans: 'Figtree', sans-serif;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.7;
+    min-height: 100vh;
+  }
+
+  /* ── NOISE OVERLAY ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ── HEADER ── */
+  header {
+    position: relative;
+    background: linear-gradient(135deg, #0d0f14 0%, #111320 40%, #0f1220 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 60px 40px 50px;
+    overflow: hidden;
+  }
+  header::after {
+    content: '';
+    position: absolute;
+    top: -80px; right: -80px;
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(124,106,247,0.12) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .header-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 1;
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(124,106,247,0.1);
+    border: 1px solid rgba(124,106,247,0.3);
+    border-radius: 100px;
+    padding: 5px 14px;
+    font-size: 11px;
+    font-family: var(--mono);
+    color: var(--accent);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+  }
+  .badge::before { content: '◈'; font-size: 10px; }
+  header h1 {
+    font-family: var(--serif);
+    font-size: clamp(28px, 5vw, 48px);
+    font-weight: 400;
+    line-height: 1.15;
+    color: #fff;
+    margin-bottom: 12px;
+  }
+  header h1 em {
+    font-style: italic;
+    color: var(--accent);
+  }
+  header p {
+    color: var(--text2);
+    font-size: 14px;
+    font-family: var(--mono);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  header p span { display: flex; align-items: center; gap: 6px; }
+  header p span::before { content: '—'; color: var(--accent); }
+
+  /* ── NAV INDEX ── */
+  .nav-strip {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 40px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    backdrop-filter: blur(12px);
+  }
+  .nav-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    display: flex;
+    gap: 2px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .nav-inner::-webkit-scrollbar { display: none; }
+  .nav-inner a {
+    display: block;
+    padding: 14px 16px;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text3);
+    text-decoration: none;
+    white-space: nowrap;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+    letter-spacing: 0.05em;
+  }
+  .nav-inner a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+
+  /* ── LAYOUT ── */
+  .container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 48px 40px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ── PRACTICAL BLOCK ── */
+  .practical {
+    margin-bottom: 56px;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    transition: border-color 0.3s;
+  }
+  .practical:hover { border-color: var(--border2); }
+
+  .prac-header {
+    background: var(--surface);
+    padding: 24px 28px;
+    display: flex;
+    align-items: flex-start;
+    gap: 20px;
+    border-bottom: 1px solid var(--border);
+  }
+  .prac-num {
+    flex-shrink: 0;
+    width: 52px; height: 52px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, rgba(124,106,247,0.2), rgba(92,212,240,0.1));
+    border: 1px solid rgba(124,106,247,0.3);
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--accent);
+    letter-spacing: -0.02em;
+  }
+  .prac-meta { flex: 1; }
+  .prac-meta h2 {
+    font-family: var(--serif);
+    font-size: 20px;
+    font-weight: 400;
+    color: #fff;
+    line-height: 1.3;
+    margin-bottom: 6px;
+  }
+  .prac-meta .hours {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text3);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .prac-meta .hours span {
+    color: var(--accent3);
+    margin-left: 4px;
+  }
+
+  /* ── SUB-PRACTICAL ── */
+  .sub-list {
+    background: var(--bg);
+  }
+  .sub-prac {
+    border-top: 1px solid var(--border);
+  }
+  .sub-prac:first-child { border-top: none; }
+
+  .sub-header {
+    padding: 18px 28px 16px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    cursor: pointer;
+    user-select: none;
+    transition: background 0.2s;
+  }
+  .sub-header:hover { background: rgba(255,255,255,0.02); }
+
+  .sub-tag {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 6px;
+    letter-spacing: 0.06em;
+    flex-shrink: 0;
+  }
+  .tag-a { background: rgba(124,106,247,0.15); color: #a89bff; border: 1px solid rgba(124,106,247,0.25); }
+  .tag-b { background: rgba(92,212,240,0.12); color: #7ae3f5; border: 1px solid rgba(92,212,240,0.2); }
+  .tag-c { background: rgba(74,222,128,0.12); color: #6ee79d; border: 1px solid rgba(74,222,128,0.2); }
+  .tag-d { background: rgba(245,200,66,0.12); color: #f9d55e; border: 1px solid rgba(245,200,66,0.2); }
+
+  .sub-title {
+    font-size: 14px;
+    color: var(--text);
+    font-weight: 500;
+    flex: 1;
+  }
+  .chevron {
+    color: var(--text3);
+    font-size: 12px;
+    transition: transform 0.3s;
+    flex-shrink: 0;
+  }
+  .sub-prac.open .chevron { transform: rotate(90deg); }
+
+  .sub-body {
+    display: none;
+    padding: 0 28px 24px;
+    animation: fadeIn 0.2s ease;
+  }
+  .sub-prac.open .sub-body { display: block; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-6px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── CODE BLOCK ── */
+  .code-wrap {
+    position: relative;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid var(--border2);
+    margin-top: 8px;
+  }
+  .code-bar {
+    background: var(--surface3);
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+  }
+  .code-bar-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .dots { display: flex; gap: 6px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; }
+  .dot-r { background: #ff5f56; }
+  .dot-y { background: #ffbd2e; }
+  .dot-g { background: #27c93f; }
+  .lang-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text3);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .copy-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(124,106,247,0.1);
+    border: 1px solid rgba(124,106,247,0.25);
+    color: var(--accent);
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 5px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.04em;
+  }
+  .copy-btn:hover { background: rgba(124,106,247,0.2); border-color: rgba(124,106,247,0.5); }
+  .copy-btn.copied { background: rgba(74,222,128,0.1); border-color: rgba(74,222,128,0.3); color: var(--green); }
+  .copy-btn svg { width: 12px; height: 12px; }
+
+  pre {
+    background: #0b0d12;
+    padding: 20px 22px;
+    overflow-x: auto;
+    font-family: var(--mono);
+    font-size: 13px;
+    line-height: 1.75;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border2) transparent;
+  }
+  pre::-webkit-scrollbar { height: 6px; }
+  pre::-webkit-scrollbar-track { background: transparent; }
+  pre::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+
+  /* Syntax highlight */
+  .kw  { color: #c792ea; font-style: italic; }
+  .fn  { color: #82aaff; }
+  .str { color: #c3e88d; }
+  .num { color: #f78c6c; }
+  .cm  { color: #546e7a; font-style: italic; }
+  .imp { color: #89ddff; }
+  .dec { color: #ffcb6b; }
+  .cls { color: #ffcb6b; }
+  .op  { color: #89ddff; }
+  .var { color: #eeffff; }
+
+  /* ── OUTPUT SECTION ── */
+  .output-wrap {
+    margin-top: 12px;
+  }
+  .output-label {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text3);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .output-label::before { content: '▶'; color: var(--green); font-size: 9px; }
+  .output-box {
+    background: #050608;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 16px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: #a8d8a8;
+    line-height: 1.65;
+    white-space: pre-wrap;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 28px 40px;
+    text-align: center;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text3);
+    position: relative;
+    z-index: 1;
+  }
+  footer span { color: var(--accent); }
+
+  @media (max-width: 600px) {
+    header { padding: 36px 20px 30px; }
+    .container { padding: 32px 16px; }
+    .prac-header { padding: 18px 18px; }
+    .sub-header { padding: 14px 18px; }
+    .sub-body { padding: 0 18px 20px; }
+    pre { font-size: 12px; padding: 14px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="badge">Applied Mathematics · SY B.Tech · Software Engineering</div>
+    <h1>AM Lab <em>Practicals</em></h1>
+    <p>
+      <span>MIT Academy of Engineering</span>
+      <span>Python · NumPy · SciPy · Matplotlib</span>
+      <span>6 Practicals · 11 Programs</span>
+    </p>
+  </div>
+</header>
+
+<nav class="nav-strip">
+  <div class="nav-inner">
+    <a href="#p1">P01 · Linear Algebra</a>
+    <a href="#p2">P02 · Probability</a>
+    <a href="#p3">P03 · Hypothesis</a>
+    <a href="#p4">P04 · Markov Chains</a>
+    <a href="#p5">P05 · Regression</a>
+    <a href="#p6">P06 · Numerical</a>
+  </div>
+</nav>
+
+<div class="container">
+
+  <!-- ═══════════════════════ PRACTICAL 1 ═══════════════════════ -->
+  <div class="practical" id="p1">
+    <div class="prac-header">
+      <div class="prac-num">P·01</div>
+      <div class="prac-meta">
+        <h2>Linear Algebra</h2>
+        <div class="hours">Duration <span>4 Hours</span></div>
+      </div>
+    </div>
+    <div class="sub-list">
+
+      <!-- 1A -->
+      <div class="sub-prac open">
+        <div class="sub-header" onclick="toggle(this)">
+          <span class="sub-tag tag-a">1A</span>
+          <span class="sub-title">Matrix Addition, Multiplication & Scalar Operations</span>
+          <span class="chevron">▶</span>
+        </div>
+        <div class="sub-body">
+          <div class="code-wrap">
+            <div class="code-bar">
+              <div class="code-bar-left">
+                <div class="dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+                <span class="lang-label">Python</span>
+              </div>
+              <button class="copy-btn" onclick="copyCode(this)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                Copy
+              </button>
+            </div>
+<pre><span class="imp">import</span> <span class="var">numpy</span> <span class="imp">as</span> <span class="var">np</span>
+
+<span class="cm"># Define two matrices</span>
+<span class="var">A</span> <span class="op">=</span> <span class="var">np</span><span class="op">.</span><span class="fn">array</span>([[<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>],
+              [<span class="num">4</span>, <span class="num">5</span>, <span class="num">6</span>],
+              [<span class="num">7</span>, <span class="num">8</span>, <span class="num">9</span>]])
+
+<span class="var">B</span> <span class="op">=</span> <span class="var">np</span><span class="op">.</span><span class="fn">array</span>([[<span class="num">9</span>, <span class="num">8</span>, <span class="num">7</span>],
+              [<span class="num">6</span>, <span class="num">5</span>, <span class="num">4</span>],
+              [<span class="num">3</span>, <span class="num">2</span>, <span class="num">1</span>]])
+
+<span class="cm"># Matrix Addition</span>
+<span class="var">add_result</span> <span class="op">=</span> <span class="var">A</span> <span class="op">+</span> <span class="var">B</span>
+<span class="fn">print</span>(<span class="str">"Matrix Addition (A + B):\n"</span>, <span class="var">add_result</span>)
+
+<span class="cm"># Matrix Multiplication (dot product)</span>
+<span class="var">mul_result</span> <span class="op">=</span> <span class="var">np</span><span class="op">.</span><span class="fn">dot</span>(<span class="var">A</span>, <span class="var">B</span>)
+<span class="fn">print</span>(<span class="str">"\nMatrix Multiplication (A . B):\n"</span>, <span class="var">mul_result</span>)
+
+<span class="cm"># Scalar Operations</span>
+<span class="var">scalar</span> <span class="op">=</span> <span class="num">3</span>
+<span class="var">scalar_mul</span> <span class="op">=</span> <span class="var">scalar</span> <span class="op">*</span> <span class="var">A</span>
+<span class="var">scalar_add</span> <span class="op">=</span> <span class="var">scalar</span> <span class="op">+</span> <span class="var">A</span>
+<span class="fn">print</span>(<span class="str">f"\nScalar ({scalar}) Multiplication:\n"</span>, <span class="var">scalar_mul</span>)
+<span class="fn">print</span>(<span class="str">f"\nScalar ({scalar}) Addition:\n"</span>, <span class="var">scalar_add</span>)
+
+<span class="cm"># Element-wise multiplication (Hadamard product)</span>
+<span class="var">hadamard</span> <span class="op">=</span> <span class="var">A</span> <span class="op">*</span> <span class="var">B</span>
+<span class="fn">print</span>(<span class="str">"\nElement-wise (Hadamard) Multiplication:\n"</span>, <span class="var">hadamard</span>)
+
+<span class="cm"># Transpose</span>
+<span class="fn">print</span>(<span class="str">"\nTranspose of A:\n"</span>, <span class="var">A</span><span class="op">.</span><span class="var">T</span>)</pre>
+          </div>
+          <div class="output-wrap">
+            <div class="output-label">Sample Output</div>
+            <div class="output-box">Matrix Addition (A + B):
+ [[10 10 10]
+  [10 10 10]
+  [10 10 10]]
+
+Matrix Multiplication (A . B):
+ [[ 30  24  18]
+  [ 84  69  54]
+  [138 114  90]]
+
+Scalar (3) Multiplication:
+ [[ 3  6  9]
+  [12 15 18]
+  [21 24 27]]</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 1B -->
+      <div class="sub-prac">
+        <div class="sub-header" onclick="toggle(this)">
+          <span class="sub-tag tag-b">1B</span>
+          <span class="sub-title">Eigenvalues / Eigenvectors & Matrix Diagonalization</span>
+          <span class="chevron">▶</span>
+        </div>
+        <div class="sub-body">
+          <div class="code-wrap">
+            <div class="code-bar">
+              <div class="code-bar-left">
+                <div class="dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+                <span class="lang-label">Python</span>
+              </div>
+              <button class="copy-btn" onclick="copyCode(this)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                Copy
+              </button>
+            </div>
+<pre><span class="imp">import</span> <span class="var">numpy</span> <span class="imp">as</span> <span class="var">np</span>
+
+<span class="var">A</span> <span class="op">=</span> <span class="var">np</span><span class="op">.</span><span class="fn">array</span>([[<span class="num">4</span>, <span class="num">1</span>],
+              [<span class="num">2</span>, <span class="num">3</span>]])
+
+<span class="cm"># Compute eigenvalues and eigenvectors</span>
+<span class="var">eigenvalues</span>, <span class="var">eigenvectors</span> <span class="op">=</span> <span class="var">np</span><span class="op">.</span><span class="var">linalg</span><span class="op">.</span><span class="fn">eig</span>(<span class="var">A</span>)
+
+<span class="fn">print</span>(<span class="str">"Matrix A:\n"</span>, <span class="var">A</span>)
+<span class="fn">print</span>(<span class="str">"\nEigenvalues:"</span>, <span class="var">eigenvalues</span>)
+<span class="fn">print</span>(<span class="str">"\nEigenvectors (columns):\n"</span>, <span class="var">eigenvectors</span>)
+
+<span class="cm"># Diagonalization: A = P * D * P^(-1)</span>
+<span class="var">P</span> <span class="op">=</span> <span class="var">eigenvectors</span>
+<span class="var">D</span> <span class="op">=</span> <span class="var">np</span><span class="op">.</span><span class="fn">diag</span>(<span class="var">eigenvalues</span>)        <span class="cm"># Diagonal matrix of eigenvalues</span>
+<span class="var">P_inv</span> <span class="op">=</span> <span class="var">np</span><span class="op">.</span><span class="var">linalg</span><span class="op">.</span><span class="fn">inv</span>(<span class="var">P</span>)         <span class="cm"># Inverse of eigenvector matrix</span>
+
+<span class="fn">print</span>(<span class="str">"\nDiagonal Matrix D:\n"</span>, <span class="var">D</span>)
+<span class="fn">print</span>(<span class="str">"\nP (eigenvectors):\n"</span>, <span class="var">P</span>)
+
+<span class="cm"># Verify: P * D * P^-1 should equal A</span>
+<span class="var">A_reconstructed</span> <span class="op">=</span> <span class="var">np</span><span class="op">.</span><span class="fn">dot</span>(<span class="var">P</span>, <span class="var">np</span><span class="op">.</span><span class="fn">dot</span>(<span class="var">D</span>, <span class="var">P_inv</span>))
+<span class="fn">print</span>(<span class="str">"\nReconstructed A (P·D·P⁻¹):\n"</span>, <span class="var">np</span><span class="op">.</span><span class="fn">round</span>(<span class="var">A_reconstructed</span>, <span class="num">4</span>))
+
+<span class="cm"># Verify Av = λv for each eigenpair</span>
+<span class="fn">print</span>(<span class="str">"\nVerification (Av = λv):"</span>)
+<span class="kw">for</span> <span class="var">i</span> <span class="kw">in</span> <span class="fn">range</span>(<span class="fn">len</span>(<span class="var">eigenvalues</span>)):
+    <span class="var">Av</span> <span class="op">=</span> <span class="var">np</span><span class="op">.</span><span class="fn">dot</span>(<span class="var">A</span>, <span class="var">eigenvectors</span>[:, <span class="var">i</span>])
+    <span class="var">lv</span> <span class="op">=</span> <span class="var">eigenvalues</span>[<span class="var">i</span>] <span class="op">*</span> <span class="var">eigenvectors</span>[:, <span class="var">i</span>]
+    <span class="fn">print</span>(<span class="str">f"  λ{i+1}={eigenvalues[i]:.2f} | Av={np.round(Av,4)} | λv={np.round(lv,4)}"</span>)</pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- 1C -->
+      <div class="sub-prac">
+        <div class="sub-header" onclick="toggle(this)">
+          <span class="sub-tag tag-c">1C</span>
+          <span class="sub-title">Gaussian Elimination from Scratch</span>
+          <span class="chevron">▶</span>
+        </div>
+        <div class="sub-body">
+          <div class="code-wrap">
+            <div class="code-bar">
+              <div class="code-bar-left">
+                <div class="dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+                <span class="lang-label">Python</span>
+              </div>
+              <button class="copy-btn" onclick="copyCode(this)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                Copy
+              </button>
+            </div>
+<pre><span class="imp">import</span> <span class="var">numpy</span> <span class="imp">as</span> <span class="var">np</span>
+
+<span class="kw">def</span> <span class="fn">gaussian_elimination</span>(<span class="var">A</span>, <span class="var">b</span>):
+    <span class="str">"""Solve Ax = b using Gaussian Elimination with partial pivoting."""</span>
+    <span class="var">n</span> <span class="op">=</span> <span class="fn">len</span>(<span class="var">b</span>)
+    <span class="cm"># Augmented matrix [A | b]</span>
+    <span class="var">M</span> <span class="op">=</span> <span class="var">np</span><span class="op">.</span><span class="fn">hstack</span>((<span class="var">A</span><span class="op">.</span><span class="fn">astype</span>(<span class="fn">float</span>), <span class="var">b</span><span class="op">.</span><span class="fn">reshape</span>(<span class="op">-</span><span class="num">1</span>, <span class="num">1</span>)<span class="op">.</span><span class="fn">astype</span>(<span class="fn">float</span>)))
+
+    <span class="cm"># Forward Elimination</span>
+    <span class="kw">for</span> <span class="var">col</span> <span class="kw">in</span> <span class="fn">range</span>(<span class="var">n</span>):
+        <span class="cm"># Partial Pivoting: find max element in column</span>
+        <span class="var">max_row</span> <span class="op">=</span> <span class="var">col</span> <span class="op">+</span> <span class="var">np</span><span class="op">.</span><span class="fn">argmax</span>(<span class="var">np</span><span class="op">.</span><span class="fn">abs</span>(<span class="var">M</span>[<span class="var">col</span>:, <span class="var">col</span>]))
+        <span class="var">M</span>[[<span class="var">col</span>, <span class="var">max_row</span>]] <span class="op">=</span> <span class="var">M</span>[[<span class="var">max_row</span>, <span class="var">col</span>]]  <span class="cm"># Swap rows</span>
+
+        <span class="kw">for</span> <span class="var">row</span> <span class="kw">in</span> <span class="fn">range</span>(<span class="var">col</span> <span class="op">+</span> <span class="num">1</span>, <span class="var">n</span>):
+            <span class="kw">if</span> <span class="var">M</span>[<span class="var">col</span>, <span class="var">col</span>] <span class="op">==</span> <span class="num">0</span>:
+                <span class="kw">continue</span>
+            <span class="var">factor</span> <span class="op">=</span> <span class="var">M</span>[<span class="var">row</span>, <span class="var">col</span>] <span class="op">/</span> <span class="var">M</span>[<span class="var">col</span>, <span class="var">col</span>]
+            <span class="var">M</span>[<span class="var">row</span>] <span class="op">-=</span> <span class="var">factor</span> <span class="op">*</span> <span class="var">M</span>[<span class="var">col</span>]
+
+    <span class="fn">print</span>(<span class="str">"Row Echelon Form:\n"</span>, <span class="var">np</span><span class="op">.</span><span class="fn">round</span>(<span class="var">M</span>, <span class="num">4</span>))
+
+    <span class="cm"># Back Substitution</span>
+    <span class="var">x</span> <span class="op">=</span> <span class="var">np</span><span class="op">.</span><span class="fn">zeros</span>(<span class="var">n</span>)
+    <span class="kw">for</span> <span class="var">i</span> <span class="kw">in</span> <span class="fn">range</span>(<span class="var">n</span> <span class="op">-</span> <span class="num">1</span>, <span class="op">-</span><span class="num">1</span>, <span class="op">-</span><span class="num">1</span>):
+        <span class="var">x</span>[<span class="var">i</span>] <span class="op">=</span> (<span class="var">M</span>[<span class="var">i</span>, <span class="op">-</span><span class="num">1</span>] <span class="op">-</span> <span class="var">np</span><span class="op">.</span><span class="fn">dot</span>(<span class="var">M</span>[<span class="var">i</span>, <span class="var">i</span><span class="op">+</span><span class="num">1</span>:<span class="op">-</span><span class="num">1</span>], <span class="var">x</span>[<span class="var">i</span><span class="op">+</span><span class="num">1</span>:])) <span class="op">/</span> <span class="var">M</span>[<span class="var">i</span>, <span class="var">i</span>]
+    <span class="kw">return</span> <span class="var">x</span>
+
+<span class="cm"># Example: 2x + y - z = 8
+#           -3x - y + 2z = -11
+#           -2x + y + 2z = -3</span>
+<span class="var">A</span> <span class="op">=</span> <span class="var">np</span><span class="op">.</span><span class="fn">array</span>([[<span class="num">2</span>, <span class="num">1</span>, <span class="op">-</span><span class="num">1</span>],
+              [<span class="op">-</span><span class="num">3</span>, <span class="op">-</span><span class="num">1</span>, <span class="num">2</span>],
+              [<span class="op">-</span><span class="num">2</span>, <span class="num">1</span>, <span class="num">2</span>]])
+<span class="var">b</span> <span class="op">=</span> <span class="var">np</span><span class="op">.</span><span class="fn">array</span>([<span class="num">8</span>, <span class="op">-</span><span class="num">11</span>, <span class="op">-</span><span class="num">3</span>])
+
+<span class="fn">print</span>(<span class="str">"System: Ax = b"</span>)
+<span class="fn">print</span>(<span class="str">"A =\n"</span>, <span class="var">A</span>)
+<span class="fn">print</span>(<span class="str">"b ="</span>, <span class="var">b</span>)
+<span class="fn">print</span>()
+
+<span class="var">solution</span> <span class="op">=</span> <span class="fn">gaussian_elimination</span>(<span class="var">A</span>, <span class="var">b</span>)
+<span class="fn">print</span>(<span class="str">"\nSolution:"</span>)
+<span class="kw">for</span> <span class="var">i</span>, <span class="var">val</span> <span class="kw">in</span> <span class="fn">enumerate</span>(<span class="var">solution</span>):
+    <span class="fn">print</span>(<span class="str">f"  x{i+1} = {val:.4f}"</span>)
+
+<span class="cm"># Verify using NumPy</span>
+<span class="var">x_np</span> <span class="op">=</span> <span class="var">np</span><span class="op">.</span><span class="var">linalg</span><span class="op">.</span><span class="fn">solve</span>(<span class="var">A</span>, <span class="var">b</span>)
+<span class="fn">print</span>(<span class="str">"\nVerification (numpy.linalg.solve):"</span>, <span class="var">x_np</span>)</pre>
+          </div>
+          <div class="output-wrap">
+            <div class="output-label">Sample Output</div>
+            <div class="output-box">Solution:
+  x1 = 2.0000
+  x2 = 3.0000
+  x3 = -1.0000
+Verification (numpy.linalg.solve): [ 2.  3. -1.]</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ═══════════════════════ PRACTICAL 2 ═══════════════════════ -->
+  <div class="practical" id="p2">
+    <div class="prac-header">
+      <div class="prac-num">P·02</div>
+      <div class="prac-meta">
+        <h2>Probability Distributions</h2>
+        <div class="hours">Duration <span>6 Hours</span></div>
+      </div>
+    </div>
+    <div class="sub-list">
+
+      <!-- 2A -->
+      <div class="sub-prac">
+        <div class="sub-header" onclick="toggle(this)">
+          <span class="sub-tag tag-a">2A</span>
+          <span class="sub-title">Discrete & Continuous Random Variables (Binomial & Normal)</span>
+          <span class="chevron">▶</span>
+        </div>
+        <div class="sub-body">
+          <div class="code-wrap">
+            <div class="code-bar">
+              <div class="code-bar-left">
+                <div class="dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+                <span class="lang-label">Python</span>
+              </div>
+              <button class="copy-btn" onclick="copyCode(this)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                Copy
+              </button>
+            </div>
+<pre><span class="imp">import</span> <span class="var">numpy</span> <span class="imp">as</span> <span class="var">np</span>
+<span class="imp">import</span> <span class="var">matplotlib.pyplot</span> <span class="imp">as</span> <span class="var">plt</span>
+<span class="imp">from</span> <span class="var">scipy.stats</span> <span class="imp">import</span> <span class="var">binom</span>, <span class="var">norm</span>
+
+<span class="var">fig</span>, <span class="var">axes</span> <span class="op">=</span> <span class="var">plt</span><span class="op">.</span><span class="fn">subplots</span>(<span class="num">1</span>, <span class="num">2</span>, <span class="var">figsize</span><span class="op">=</span>(<span class="num">12</span>, <span class="num">5</span>))
+
+<span class="cm"># ── BINOMIAL DISTRIBUTION (Discrete) ──</span>
+<span class="var">n</span>, <span class="var">p</span> <span class="op">=</span> <span class="num">10</span>, <span class="num">0.5</span>
+<span class="var">x_binom</span> <span class="op">=</span> <span class="var">np</span><span class="op">.</span><span class="fn">arange</span>(<span class="num">0</span>, <span class="var">n</span> <span class="op">+</span> <span class="num">1</span>)
+<span class="var">pmf</span> <span class="op">=</span> <span class="var">binom</span><span class="op">.</span><span class="fn">pmf</span>(<span class="var">x_binom</span>, <span class="var">n</span>, <span class="var">p</span>)
+<span class="var">cdf_binom</span> <span class="op">=</span> <span class="var">binom</span><span class="op">.</span><span class="fn">cdf</span>(<span class="var">x_binom</span>, <span class="var">n</span>, <span class="var">p</span>)
+
+<span class="var">axes</span>[<span class="num">0</span>]<span class="op">.</span><span class="fn">bar</span>(<span class="var">x_binom</span>, <span class="var">pmf</span>, <span class="var">color</span><span class="op">=</span><span class="str">'steelblue'</span>, <span class="var">alpha</span><span class="op">=</span><span class="num">0.7</span>, <span class="var">label</span><span class="op">=</span><span class="str">'PMF'</span>)
+<span class="var">axes</span>[<span class="num">0</span>]<span class="op">.</span><span class="fn">plot</span>(<span class="var">x_binom</span>, <span class="var">cdf_binom</span>, <span class="str">'r--o'</span>, <span class="var">markersize</span><span class="op">=</span><span class="num">5</span>, <span class="var">label</span><span class="op">=</span><span class="str">'CDF'</span>)
+<span class="var">axes</span>[<span class="num">0</span>]<span class="op">.</span><span class="fn">set_title</span>(<span class="str">f'Binomial Distribution (n={n}, p={p})'</span>)
+<span class="var">axes</span>[<span class="num">0</span>]<span class="op">.</span><span class="fn">set_xlabel</span>(<span class="str">'k (Number of Successes)'</span>)
+<span class="var">axes</span>[<span class="num">0</span>]<span class="op">.</span><span class="fn">set_ylabel</span>(<span class="str">'Probability'</span>)
+<span class="var">axes</span>[<span class="num">0</span>]<span class="op">.</span><span class="fn">legend</span>()
+
+<span class="fn">print</span>(<span class="str">f"Binomial: n={n}, p={p}"</span>)
+<span class="fn">print</span>(<span class="str">f"Mean = {binom.mean(n,p)}, Variance = {binom.var(n,p)}"</span>)
+
+<span class="cm"># ── NORMAL DISTRIBUTION (Continuous) ──</span>
+<span class="var">mu</span>, <span class="var">sigma</span> <span class="op">=</span> <span class="num">0</span>, <span class="num">1</span>
+<span class="var">x_norm</span> <span class="op">=</span> <span class="var">np</span><span class="op">.</span><span class="fn">linspace</span>(<span class="op">-</span><span class="num">4</span>, <span class="num">4</span>, <span class="num">200</span>)
+<span class="var">pdf</span> <span class="op">=</span> <span class="var">norm</span><span class="op">.</span><span class="fn">pdf</span>(<span class="var">x_norm</span>, <span class="var">mu</span>, <span class="var">sigma</span>)
+<span class="var">cdf_norm</span> <span class="op">=</span> <span class="var">norm</span><span class="op">.</span><span class="fn">cdf</span>(<span class="var">x_norm</span>, <span class="var">mu</span>, <span class="var">sigma</span>)
+
+<span class="var">axes</span>[<span class="num">1</span>]<span class="op">.</span><span class="fn">plot</span>(<span class="var">x_norm</span>, <span class="var">pdf</span>, <span class="str">'b-'</span>, <span class="var">linewidth</span><span class="op">=</span><span class="num">2</span>, <span class="var">label</span><span class="op">=</span><span class="str">'PDF'</span>)
+<span class="var">axes</span>[<span class="num">1</span>]<span class="op">.</span><span class="fn">plot</span>(<span class="var">x_norm</span>, <span class="var">cdf_norm</span>, <span class="str">'r--'</span>, <span class="var">linewidth</span><span class="op">=</span><span class="num">2</span>, <span class="var">label</span><span class="op">=</span><span class="str">'CDF'</span>)
+<span class="var">axes</span>[<span class="num">1</span>]<span class="op">.</span><span class="fn">fill_between</span>(<span class="var">x_norm</span>, <span class="var">pdf</span>, <span class="var">alpha</span><span class="op">=</span><span class="num">0.2</span>)
+<span class="var">axes</span>[<span class="num">1</span>]<span class="op">.</span><span class="fn">set_title</span>(<span class="str">f'Normal Distribution (μ={mu}, σ={sigma})'</span>)
+<span class="var">axes</span>[<span class="num">1</span>]<span class="op">.</span><span class="fn">set_xlabel</span>(<span class="str">'x'</span>)
+<span class="var">axes</span>[<span class="num">1</span>]<span class="op">.</span><span class="fn">set_ylabel</span>(<span class="str">'Density'</span>)
+<span class="var">axes</span>[<span class="num">1</span>]<span class="op">.</span><span class="fn">legend</span>()
+
+<span class="fn">print</span>(<span class="str">f"\nNormal: μ={mu}, σ={sigma}"</span>)
+<span class="fn">print</span>(<span class="str">f"P(X <= 1) = {norm.cdf(1, mu, sigma):.4f}"</span>)
+<span class="fn">print</span>(<span class="str">f"P(-1 < X < 1) = {norm.cdf(1)-norm.cdf(-1):.4f} (68% rule)"</span>)
+
+<span class="var">plt</span><span class="op">.</span><span class="fn">tight_layout</span>()
+<span class="var">plt</span><span class="op">.</span><span class="fn">show</span>()</pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2B -->
+      <div class="sub-prac">
+        <div class="sub-header" onclick="toggle(this)">
+          <span class="sub-tag tag-b">2B</span>
+          <span class="sub-title">Joint Probability Mass Function</span>
+          <span class="chevron">▶</span>
+        </div>
+        <div class="sub-body">
+          <div class="code-wrap">
+            <div class="code-bar">
+              <div class="code-bar-left">
+                <div class="dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+                <span class="lang-label">Python</span>
+              </div>
+              <button class="copy-btn" onclick="copyCode(this)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                Copy
+              </button>
+            </div>
+<pre><span class="imp">import</span> <span class="var">numpy</span> <span class="imp">as</span> <span class="var">np</span>
+<span class="imp">import</span> <span class="var">matplotlib.pyplot</span> <span class="imp">as</span> <span class="var">plt</span>
+<span class="imp">from</span> <span class="var">mpl_toolkits.mplot3d</span> <span class="imp">import</span> <span class="var">Axes3D</span>
+
+<span class="cm"># Joint PMF: P(X=x, Y=y) for rolling two dice</span>
+<span class="cm"># X = outcome of die 1, Y = outcome of die 2</span>
+<span class="var">x_vals</span> <span class="op">=</span> <span class="var">y_vals</span> <span class="op">=</span> <span class="var">np</span><span class="op">.</span><span class="fn">arange</span>(<span class="num">1</span>, <span class="num">7</span>)
+
+<span class="cm"># Joint PMF: each pair (x,y) has probability 1/36</span>
+<span class="var">joint_pmf</span> <span class="op">=</span> <span class="var">np</span><span class="op">.</span><span class="fn">full</span>((<span class="num">6</span>, <span class="num">6</span>), <span class="num">1</span><span class="op">/</span><span class="num">36</span>)
+
+<span class="fn">print</span>(<span class="str">"Joint PMF Table P(X=x, Y=y):"</span>)
+<span class="fn">print</span>(<span class="str">"X\\Y"</span>, <span class="var">y_vals</span>)
+<span class="kw">for</span> <span class="var">i</span>, <span class="var">x</span> <span class="kw">in</span> <span class="fn">enumerate</span>(<span class="var">x_vals</span>):
+    <span class="fn">print</span>(<span class="str">f"X={x} : "</span>, <span class="var">np</span><span class="op">.</span><span class="fn">round</span>(<span class="var">joint_pmf</span>[<span class="var">i</span>], <span class="num">4</span>))
+
+<span class="cm"># Marginal PMFs</span>
+<span class="var">marginal_x</span> <span class="op">=</span> <span class="var">joint_pmf</span><span class="op">.</span><span class="fn">sum</span>(<span class="var">axis</span><span class="op">=</span><span class="num">1</span>)
+<span class="var">marginal_y</span> <span class="op">=</span> <span class="var">joint_pmf</span><span class="op">.</span><span class="fn">sum</span>(<span class="var">axis</span><span class="op">=</span><span class="num">0</span>)
+<span class="fn">print</span>(<span class="str">"\nMarginal PMF of X:", <span class="var">marginal_x</span>)
+<span class="fn">print</span>(<span class="str">"Marginal PMF of Y:"</span>, <span class="var">marginal_y</span>)
+
+<span class="cm"># E[X], E[Y], Cov(X,Y)</span>
+<span class="var">E_X</span> <span class="op">=</span> <span class="var">np</span><span class="op">.</span><span class="fn">sum</span>(<span class="var">x_vals</span> <span class="op">*</span> <span class="var">marginal_x</span>)
+<span class="var">E_Y</span> <span class="op">=</span> <span class="var">np</span><span class="op">.</span><span class="fn">sum</span>(<span class="var">y_vals</span> <span class="op">*</span> <span class="var">marginal_y</span>)
+<span class="fn">print</span>(<span class="str">f"\nE[X] = {E_X:.4f}, E[Y] = {E_Y:.4f}"</span>)
+
+<span class="cm"># 3D Bar Plot of Joint PMF</span>
+<span class="var">fig</span> <span class="op">=</span> <span class="var">plt</span><span class="op">.</span><span class="fn">figure</span>(<span class="var">figsize</span><span class="op">=</span>(<span class="num">9</span>, <span class="num">6</span>))
+<span class="var">ax</span> <span class="op">=</span> <span class="var">fig</span><span class="op">.</span><span class="fn">add_subplot</span>(<span class="num">111</span>, <span class="var">projection</span><span class="op">=</span><span class="str">'3d'</span>)
+<span class="var">X</span>, <span class="var">Y</span> <span class="op">=</span> <span class="var">np</span><span class="op">.</span><span class="fn">meshgrid</span>(<span class="var">x_vals</span>, <span class="var">y_vals</span>)
+<span class="var">ax</span><span class="op">.</span><span class="fn">bar3d</span>(<span class="var">X</span><span class="op">.</span><span class="fn">ravel</span>(), <span class="var">Y</span><span class="op">.</span><span class="fn">ravel</span>(), <span class="var">np</span><span class="op">.</span><span class="fn">zeros</span>(<span class="num">36</span>),
+        <span class="num">0.6</span>, <span class="num">0.6</span>, <span class="var">joint_pmf</span><span class="op">.</span><span class="fn">ravel</span>(), <span class="var">color</span><span class="op">=</span><span class="str">'steelblue'</span>, <span class="var">alpha</span><span class="op">=</span><span class="num">0.7</span>)
+<span class="var">ax</span><span class="op">.</span><span class="fn">set_xlabel</span>(<span class="str">'X (Die 1)'</span>)
+<span class="var">ax</span><span class="op">.</span><span class="fn">set_ylabel</span>(<span class="str">'Y (Die 2)'</span>)
+<span class="var">ax</span><span class="op">.</span><span class="fn">set_zlabel</span>(<span class="str">'P(X,Y)'</span>)
+<span class="var">ax</span><span class="op">.</span><span class="fn">set_title</span>(<span class="str">'Joint PMF — Two Dice'</span>)
+<span class="var">plt</span><span class="op">.</span><span class="fn">show</span>()</pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2C -->
+      <div class="sub-prac">
+        <div class="sub-header" onclick="toggle(this)">
+          <span class="sub-tag tag-c">2C</span>
+          <span class="sub-title">Central Limit Theorem & Probability Distribution Plot</span>
+          <span class="chevron">▶</span>
+        </div>
+        <div class="sub-body">
+          <div class="code-wrap">
+            <div class="code-bar">
+              <div class="code-bar-left">
+                <div class="dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+                <span class="lang-label">Python</span>
+              </div>
+              <button class="copy-btn" onclick="copyCode(this)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                Copy
+              </button>
+            </div>
+<pre><span class="imp">import</span> <span class="var">numpy</span> <span class="imp">as</span> <span class="var">np</span>
+<span class="imp">import</span> <span class="var">matplotlib.pyplot</span> <span class="imp">as</span> <span class="var">plt</span>
+<span class="imp">from</span> <span class="var">scipy.stats</span> <span class="imp">import</span> <span class="var">norm</span>
+
+<span class="var">np</span><span class="op">.</span><span class="var">random</span><span class="op">.</span><span class="fn">seed</span>(<span class="num">42</span>)
+
+<span class="cm"># Population: Exponential distribution (skewed, non-normal)</span>
+<span class="var">population</span> <span class="op">=</span> <span class="var">np</span><span class="op">.</span><span class="var">random</span><span class="op">.</span><span class="fn">exponential</span>(<span class="var">scale</span><span class="op">=</span><span class="num">2</span>, <span class="var">size</span><span class="op">=</span><span class="num">100000</span>)
+<span class="var">pop_mean</span> <span class="op">=</span> <span class="var">np</span><span class="op">.</span><span class="fn">mean</span>(<span class="var">population</span>)
+
+<span class="var">sample_sizes</span> <span class="op">=</span> [<span class="num">1</span>, <span class="num">5</span>, <span class="num">30</span>, <span class="num">100</span>]
+<span class="var">n_samples</span> <span class="op">=</span> <span class="num">1000</span>
+
+<span class="var">fig</span>, <span class="var">axes</span> <span class="op">=</span> <span class="var">plt</span><span class="op">.</span><span class="fn">subplots</span>(<span class="num">2</span>, <span class="num">2</span>, <span class="var">figsize</span><span class="op">=</span>(<span class="num">12</span>, <span class="num">8</span>))
+<span class="var">axes</span> <span class="op">=</span> <span class="var">axes</span><span class="op">.</span><span class="fn">ravel</span>()
+
+<span class="kw">for</span> <span class="var">idx</span>, <span class="var">n</span> <span class="kw">in</span> <span class="fn">enumerate</span>(<span class="var">sample_sizes</span>):
+    <span class="cm"># Collect sample means</span>
+    <span class="var">sample_means</span> <span class="op">=</span> [<span class="var">np</span><span class="op">.</span><span class="fn">mean</span>(<span class="var">np</span><span class="op">.</span><span class="var">random</span><span class="op">.</span><span class="fn">choice</span>(<span class="var">population</span>, <span class="var">n</span>))
+                    <span class="kw">for</span> <span class="var">_</span> <span class="kw">in</span> <span class="fn">range</span>(<span class="var">n_samples</span>)]
+
+    <span class="var">axes</span>[<span class="var">idx</span>]<span class="op">.</span><span class="fn">hist</span>(<span class="var">sample_means</span>, <span class="var">bins</span><span class="op">=</span><span class="num">40</span>, <span class="var">density</span><span class="op">=</span><span class="kw">True</span>,
+                  <span class="var">color</span><span class="op">=</span><span class="str">'steelblue'</span>, <span class="var">alpha</span><span class="op">=</span><span class="num">0.6</span>, <span class="var">edgecolor</span><span class="op">=</span><span class="str">'white'</span>)
+
+    <span class="cm"># Overlay Normal PDF (theoretical CLT)</span>
+    <span class="var">mu_s</span> <span class="op">=</span> <span class="fn">float</span>(<span class="var">pop_mean</span>)
+    <span class="var">se</span> <span class="op">=</span> <span class="fn">float</span>(<span class="var">np</span><span class="op">.</span><span class="fn">std</span>(<span class="var">population</span>)) <span class="op">/</span> <span class="var">np</span><span class="op">.</span><span class="fn">sqrt</span>(<span class="var">n</span>)
+    <span class="var">x_range</span> <span class="op">=</span> <span class="var">np</span><span class="op">.</span><span class="fn">linspace</span>(<span class="fn">min</span>(<span class="var">sample_means</span>), <span class="fn">max</span>(<span class="var">sample_means</span>), <span class="num">200</span>)
+    <span class="var">axes</span>[<span class="var">idx</span>]<span class="op">.</span><span class="fn">plot</span>(<span class="var">x_range</span>, <span class="var">norm</span><span class="op">.</span><span class="fn">pdf</span>(<span class="var">x_range</span>, <span class="var">mu_s</span>, <span class="var">se</span>),
+                  <span class="str">'r-'</span>, <span class="var">linewidth</span><span class="op">=</span><span class="num">2</span>, <span class="var">label</span><span class="op">=</span><span class="str">'Normal PDF'</span>)
+    <span class="var">axes</span>[<span class="var">idx</span>]<span class="op">.</span><span class="fn">set_title</span>(<span class="str">f'n = {n} (Sample Means)'</span>)
+    <span class="var">axes</span>[<span class="var">idx</span>]<span class="op">.</span><span class="fn">legend</span>()
+
+<span class="var">plt</span><span class="op">.</span><span class="fn">suptitle</span>(<span class="str">'Central Limit Theorem — Sampling from Exponential Distribution'</span>,
+            <span class="var">fontsize</span><span class="op">=</span><span class="num">13</span>, <span class="var">fontweight</span><span class="op">=</span><span class="str">'bold'</span>)
+<span class="var">plt</span><span class="op">.</span><span class="fn">tight_layout</span>()
+<span class="var">plt</span><span class="op">.</span><span class="fn">show</span>()
+
+<span class="fn">print</span>(<span class="str">f"\nPopulation Mean = {pop_mean:.4f}"</span>)
+<span class="fn">print</span>(<span class="str">"As n increases, the distribution of sample means → Normal."</span>)</pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2D -->
+      <div class="sub-prac">
+        <div class="sub-header" onclick="toggle(this)">
+          <span class="sub-tag tag-d">2D</span>
+          <span class="sub-title">Generate t-Distribution & F-Distribution</span>
+          <span class="chevron">▶</span>
+        </div>
+        <div class="sub-body">
+          <div class="code-wrap">
+            <div class="code-bar">
+              <div class="code-bar-left">
+                <div class="dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+                <span class="lang-label">Python</span>
+              </div>
+              <button class="copy-btn" onclick="copyCode(this)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                Copy
+              </button>
+            </div>
+<pre><span class="imp">import</span> <span class="var">numpy</span> <span class="imp">as</span> <span class="var">np</span>
+<span class="imp">import</span> <span class="var">matplotlib.pyplot</span> <span class="imp">as</span> <span class="var">plt</span>
+<span class="imp">from</span> <span class="var">scipy.stats</span> <span class="imp">import</span> <span class="var">t</span>, <span class="var">f</span>, <span class="var">norm</span>
+
+<span class="var">x</span> <span class="op">=</span> <span class="var">np</span><span class="op">.</span><span class="fn">linspace</span>(<span class="op">-</span><span class="num">5</span>, <span class="num">5</span>, <span class="num">500</span>)
+
+<span class="cm"># ── t-Distribution ──</span>
+<span class="var">fig</span>, <span class="var">axes</span> <span class="op">=</span> <span class="var">plt</span><span class="op">.</span><span class="fn">subplots</span>(<span class="num">1</span>, <span class="num">2</span>, <span class="var">figsize</span><span class="op">=</span>(<span class="num">13</span>, <span class="num">5</span>))
+
+<span class="var">dofs_t</span> <span class="op">=</span> [<span class="num">1</span>, <span class="num">3</span>, <span class="num">10</span>, <span class="num">30</span>]
+<span class="var">colors</span> <span class="op">=</span> [<span class="str">'#e74c3c'</span>, <span class="str">'#e67e22'</span>, <span class="str">'#3498db'</span>, <span class="str">'#2ecc71'</span>]
+
+<span class="kw">for</span> <span class="var">df_t</span>, <span class="var">color</span> <span class="kw">in</span> <span class="fn">zip</span>(<span class="var">dofs_t</span>, <span class="var">colors</span>):
+    <span class="var">axes</span>[<span class="num">0</span>]<span class="op">.</span><span class="fn">plot</span>(<span class="var">x</span>, <span class="var">t</span><span class="op">.</span><span class="fn">pdf</span>(<span class="var">x</span>, <span class="var">df</span><span class="op">=</span><span class="var">df_t</span>), <span class="var">color</span><span class="op">=</span><span class="var">color</span>,
+               <span class="var">linewidth</span><span class="op">=</span><span class="num">2</span>, <span class="var">label</span><span class="op">=</span><span class="str">f'df={df_t}'</span>)
+
+<span class="var">axes</span>[<span class="num">0</span>]<span class="op">.</span><span class="fn">plot</span>(<span class="var">x</span>, <span class="var">norm</span><span class="op">.</span><span class="fn">pdf</span>(<span class="var">x</span>), <span class="str">'k--'</span>, <span class="var">linewidth</span><span class="op">=</span><span class="num">2</span>, <span class="var">label</span><span class="op">=</span><span class="str">'Normal'</span>)
+<span class="var">axes</span>[<span class="num">0</span>]<span class="op">.</span><span class="fn">set_title</span>(<span class="str">'t-Distribution (various df)'</span>)
+<span class="var">axes</span>[<span class="num">0</span>]<span class="op">.</span><span class="fn">set_xlabel</span>(<span class="str">'t'</span>)
+<span class="var">axes</span>[<span class="num">0</span>]<span class="op">.</span><span class="fn">set_ylabel</span>(<span class="str">'Density'</span>)
+<span class="var">axes</span>[<span class="num">0</span>]<span class="op">.</span><span class="fn">legend</span>()
+<span class="var">axes</span>[<span class="num">0</span>]<span class="op">.</span><span class="fn">set_ylim</span>(<span class="num">0</span>)
+
+<span class="cm"># ── F-Distribution ──</span>
+<span class="var">x_f</span> <span class="op">=</span> <span class="var">np</span><span class="op">.</span><span class="fn">linspace</span>(<span class="num">0.01</span>, <span class="num">5</span>, <span class="num">300</span>)
+<span class="var">f_params</span> <span class="op">=</span> [(<span class="num">1</span>, <span class="num">1</span>), (<span class="num">2</span>, <span class="num">5</span>), (<span class="num">5</span>, <span class="num">2</span>), (<span class="num">10</span>, <span class="num">10</span>)]
+
+<span class="kw">for</span> (<span class="var">d1</span>, <span class="var">d2</span>), <span class="var">color</span> <span class="kw">in</span> <span class="fn">zip</span>(<span class="var">f_params</span>, <span class="var">colors</span>):
+    <span class="var">axes</span>[<span class="num">1</span>]<span class="op">.</span><span class="fn">plot</span>(<span class="var">x_f</span>, <span class="var">f</span><span class="op">.</span><span class="fn">pdf</span>(<span class="var">x_f</span>, <span class="var">dfn</span><span class="op">=</span><span class="var">d1</span>, <span class="var">dfd</span><span class="op">=</span><span class="var">d2</span>),
+               <span class="var">color</span><span class="op">=</span><span class="var">color</span>, <span class="var">linewidth</span><span class="op">=</span><span class="num">2</span>, <span class="var">label</span><span class="op">=</span><span class="str">f'd1={d1}, d2={d2}'</span>)
+
+<span class="var">axes</span>[<span class="num">1</span>]<span class="op">.</span><span class="fn">set_title</span>(<span class="str">'F-Distribution (various df1, df2)'</span>)
+<span class="var">axes</span>[<span class="num">1</span>]<span class="op">.</span><span class="fn">set_xlabel</span>(<span class="str">'x'</span>)
+<span class="var">axes</span>[<span class="num">1</span>]<span class="op">.</span><span class="fn">set_ylabel</span>(<span class="str">'Density'</span>)
+<span class="var">axes</span>[<span class="num">1</span>]<span class="op">.</span><span class="fn">legend</span>()
+<span class="var">axes</span>[<span class="num">1</span>]<span class="op">.</span><span class="fn">set_ylim</span>(<span class="num">0</span>, <span class="num">2</span>)
+
+<span class="var">plt</span><span class="op">.</span><span class="fn">tight_layout</span>()
+<span class="var">plt</span><span class="op">.</span><span class="fn">show</span>()</pre>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ═══════════════════════ PRACTICAL 3 ═══════════════════════ -->
+  <div class="practical" id="p3">
+    <div class="prac-header">
+      <div class="prac-num">P·03</div>
+      <div class="prac-meta">
+        <h2>Hypothesis Testing</h2>
+        <div class="hours">Duration <span>4 Hours</span></div>
+      </div>
+    </div>
+    <div class="sub-list">
+
+      <!-- 3A -->
+      <div class="sub-prac">
+        <div class="sub-header" onclick="toggle(this)">
+          <span class="sub-tag tag-a">3A</span>
+          <span class="sub-title">Large Sample Test for Single Mean (Z-test)</span>
+          <span class="chevron">▶</span>
+        </div>
+        <div class="sub-body">
+          <div class="code-wrap">
+            <div class="code-bar">
+              <div class="code-bar-left">
+                <div class="dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+                <span class="lang-label">Python</span>
+              </div>
+              <button class="copy-btn" onclick="copyCode(this)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                Copy
+              </button>
+            </div>
+<pre><span class="imp">import</span> <span class="var">numpy</span> <span class="imp">as</span> <span class="var">np</span>
+<span class="imp">import</span> <span class="var">matplotlib.pyplot</span> <span class="imp">as</span> <span class="var">plt</span>
+<span class="imp">from</span> <span class="var">scipy</span> <span class="imp">import</span> <span class="var">stats</span>
+
+<span class="kw">def</span> <span class="fn">z_test_single_mean</span>(<span class="var">sample</span>, <span class="var">pop_mean</span>, <span class="var">pop_std</span>, <span class="var">alpha</span><span class="op">=</span><span class="num">0.05</span>, <span class="var">tail</span><span class="op">=</span><span class="str">'two'</span>):
+    <span class="str">"""
+    Large sample Z-test for a single population mean.
+    H₀: μ = pop_mean   H₁: μ ≠ pop_mean (two-tailed)
+    """</span>
+    <span class="var">n</span>          <span class="op">=</span> <span class="fn">len</span>(<span class="var">sample</span>)
+    <span class="var">x_bar</span>      <span class="op">=</span> <span class="var">np</span><span class="op">.</span><span class="fn">mean</span>(<span class="var">sample</span>)
+    <span class="var">se</span>         <span class="op">=</span> <span class="var">pop_std</span> <span class="op">/</span> <span class="var">np</span><span class="op">.</span><span class="fn">sqrt</span>(<span class="var">n</span>)
+    <span class="var">z_stat</span>     <span class="op">=</span> (<span class="var">x_bar</span> <span class="op">-</span> <span class="var">pop_mean</span>) <span class="op">/</span> <span class="var">se</span>
+
+    <span class="kw">if</span> <span class="var">tail</span> <span class="op">==</span> <span class="str">'two'</span>:
+        <span class="var">p_value</span>  <span class="op">=</span> <span class="num">2</span> <span class="op">*</span> (<span class="num">1</span> <span class="op">-</span> <span class="var">stats</span><span class="op">.</span><span class="var">norm</span><span class="op">.</span><span class="fn">cdf</span>(<span class="fn">abs</span>(<span class="var">z_stat</span>)))
+        <span class="var">z_crit</span>   <span class="op">=</span> <span class="var">stats</span><span class="op">.</span><span class="var">norm</span><span class="op">.</span><span class="fn">ppf</span>(<span class="num">1</span> <span class="op">-</span> <span class="var">alpha</span><span class="op">/</span><span class="num">2</span>)
+    <span class="kw">elif</span> <span class="var">tail</span> <span class="op">==</span> <span class="str">'right'</span>:
+        <span class="var">p_value</span>  <span class="op">=</span> <span class="num">1</span> <span class="op">-</span> <span class="var">stats</span><span class="op">.</span><span class="var">norm</span><span class="op">.</span><span class="fn">cdf</span>(<span class="var">z_stat</span>)
+        <span class="var">z_crit</span>   <span class="op">=</span> <span class="var">stats</span><span class="op">.</span><span class="var">norm</span><span class="op">.</span><span class="fn">ppf</span>(<span class="num">1</span> <span class="op">-</span> <span class="var">alpha</span>)
+    <span class="kw">else</span>:
+        <span class="var">p_value</span>  <span class="op">=</span> <span class="var">stats</span><span class="op">.</span><span class="var">norm</span><span class="op">.</span><span class="fn">cdf</span>(<span class="var">z_stat</span>)
+        <span class="var">z_crit</span>   <span class="op">=</span> <span class="op">-</span><span class="var">stats</span><span class="op">.</span><span class="var">norm</span><span class="op">.</span><span class="fn">ppf</span>(<span class="num">1</span> <span class="op">-</span> <span class="var">alpha</span>)
+
+    <span class="var">reject</span> <span class="op">=</span> <span class="var">p_value</span> <span class="op">&lt;</span> <span class="var">alpha</span>
+
+    <span class="fn">print</span>(<span class="str">"═" * 45</span>)
+    <span class="fn">print</span>(<span class="str">"        Z-TEST FOR SINGLE MEAN"</span>)
+    <span class="fn">print</span>(<span class="str">"═" * 45</span>)
+    <span class="fn">print</span>(<span class="str">f"  Sample Size (n)      : {n}"</span>)
+    <span class="fn">print</span>(<span class="str">f"  Sample Mean (x̄)     : {x_bar:.4f}"</span>)
+    <span class="fn">print</span>(<span class="str">f"  Pop. Mean (μ₀)       : {pop_mean}"</span>)
+    <span class="fn">print</span>(<span class="str">f"  Pop. Std Dev (σ)     : {pop_std}"</span>)
+    <span class="fn">print</span>(<span class="str">f"  Std Error (SE)       : {se:.4f}"</span>)
+    <span class="fn">print</span>(<span class="str">f"  Z-Statistic          : {z_stat:.4f}"</span>)
+    <span class="fn">print</span>(<span class="str">f"  Critical Z (α={alpha}) : ±{z_crit:.4f}"</span>)
+    <span class="fn">print</span>(<span class="str">f"  P-value              : {p_value:.6f}"</span>)
+    <span class="fn">print</span>(<span class="str">f"  Decision             : {'❌ REJECT H₀' if reject else '✅ FAIL TO REJECT H₀'}"</span>)
+    <span class="fn">print</span>(<span class="str">"═" * 45</span>)
+    <span class="kw">return</span> <span class="var">z_stat</span>, <span class="var">p_value</span>, <span class="var">reject</span>
+
+<span class="cm"># Example: A factory claims average bolt diameter = 10 mm (σ=0.5 mm)
+# We sample 50 bolts, sample mean = 10.15 mm. Test at α=0.05.</span>
+<span class="var">np</span><span class="op">.</span><span class="var">random</span><span class="op">.</span><span class="fn">seed</span>(<span class="num">42</span>)
+<span class="var">sample</span> <span class="op">=</span> <span class="var">np</span><span class="op">.</span><span class="var">random</span><span class="op">.</span><span class="fn">normal</span>(<span class="var">loc</span><span class="op">=</span><span class="num">10.15</span>, <span class="var">scale</span><span class="op">=</span><span class="num">0.5</span>, <span class="var">size</span><span class="op">=</span><span class="num">50</span>)
+
+<span class="var">z_stat</span>, <span class="var">p_val</span>, <span class="var">reject</span> <span class="op">=</span> <span class="fn">z_test_single_mean</span>(
+    <span class="var">sample</span>, <span class="var">pop_mean</span><span class="op">=</span><span class="num">10</span>, <span class="var">pop_std</span><span class="op">=</span><span class="num">0.5</span>, <span class="var">alpha</span><span class="op">=</span><span class="num">0.05</span>
+)
+
+<span class="cm"># Visualize rejection region</span>
+<span class="var">x</span> <span class="op">=</span> <span class="var">np</span><span class="op">.</span><span class="fn">linspace</span>(<span class="op">-</span><span class="num">4</span>, <span class="num">4</span>, <span class="num">300</span>)
+<span class="var">y</span> <span class="op">=</span> <span class="var">stats</span><span class="op">.</span><span class="var">norm</span><span class="op">.</span><span class="fn">pdf</span>(<span class="var">x</span>)
+<span class="var">z_crit</span> <span class="op">=</span> <span class="num">1.96</span>
+
+<span class="var">plt</span><span class="op">.</span><span class="fn">figure</span>(<span class="var">figsize</span><span class="op">=</span>(<span class="num">10</span>, <span class="num">5</span>))
+<span class="var">plt</span><span class="op">.</span><span class="fn">plot</span>(<span class="var">x</span>, <span class="var">y</span>, <span class="str">'b-'</span>, <span class="var">linewidth</span><span class="op">=</span><span class="num">2</span>)
+<span class="var">plt</span><span class="op">.</span><span class="fn">fill_between</span>(<span class="var">x</span>, <span class="var">y</span>, <span class="kw">where</span><span class="op">=</span>(<span class="var">x</span> <span class="op">&lt;=</span> <span class="op">-</span><span class="var">z_crit</span>), <span class="var">color</span><span class="op">=</span><span class="str">'red'</span>, <span class="var">alpha</span><span class="op">=</span><span class="num">0.4</span>, <span class="var">label</span><span class="op">=</span><span class="str">'Rejection Region'</span>)
+<span class="var">plt</span><span class="op">.</span><span class="fn">fill_between</span>(<span class="var">x</span>, <span class="var">y</span>, <span class="kw">where</span><span class="op">=</span>(<span class="var">x</span> <span class="op">&gt;=</span> <span class="var">z_crit</span>), <span class="var">color</span><span class="op">=</span><span class="str">'red'</span>, <span class="var">alpha</span><span class="op">=</span><span class="num">0.4</span>)
+<span class="var">plt</span><span class="op">.</span><span class="fn">axvline</span>(<span class="var">z_stat</span>, <span class="var">color</span><span class="op">=</span><span class="str">'green'</span>, <span class="var">linewidth</span><span class="op">=</span><span class="num">2</span>, <span class="var">linestyle</span><span class="op">=</span><span class="str">'--'</span>, <span class="var">label</span><span class="op">=</span><span class="str">f'Z = {z_stat:.2f}'</span>)
+<span class="var">plt</span><span class="op">.</span><span class="fn">title</span>(<span class="str">'Z-Test: Two-Tailed Test'</span>)
+<span class="var">plt</span><span class="op">.</span><span class="fn">xlabel</span>(<span class="str">'Z score'</span>)
+<span class="var">plt</span><span class="op">.</span><span class="fn">ylabel</span>(<span class="str">'Density'</span>)
+<span class="var">plt</span><span class="op">.</span><span class="fn">legend</span>()
+<span class="var">plt</span><span class="op">.</span><span class="fn">show</span>()</pre>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ═══════════════════════ PRACTICAL 4 ═══════════════════════ -->
+  <div class="practical" id="p4">
+    <div class="prac-header">
+      <div class="prac-num">P·04</div>
+      <div class="prac-meta">
+        <h2>Stochastic Processes & Markov Chains</h2>
+        <div class="hours">Duration <span>4 Hours</span></div>
+      </div>
+    </div>
+    <div class="sub-list">
+
+      <!-- 4B -->
+      <div class="sub-prac">
+        <div class="sub-header" onclick="toggle(this)">
+          <span class="sub-tag tag-b">4B</span>
+          <span class="sub-title">n-Step Transition Probability</span>
+          <span class="chevron">▶</span>
+        </div>
+        <div class="sub-body">
+          <div class="code-wrap">
+            <div class="code-bar">
+              <div class="code-bar-left">
+                <div class="dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+                <span class="lang-label">Python</span>
+              </div>
+              <button class="copy-btn" onclick="copyCode(this)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                Copy
+              </button>
+            </div>
+<pre><span class="imp">import</span> <span class="var">numpy</span> <span class="imp">as</span> <span class="var">np</span>
+<span class="imp">import</span> <span class="var">matplotlib.pyplot</span> <span class="imp">as</span> <span class="var">plt</span>
+
+<span class="kw">def</span> <span class="fn">n_step_transition</span>(<span class="var">P</span>, <span class="var">n</span>):
+    <span class="str">"""Compute n-step transition matrix using matrix exponentiation."""</span>
+    <span class="kw">return</span> <span class="var">np</span><span class="op">.</span><span class="var">linalg</span><span class="op">.</span><span class="fn">matrix_power</span>(<span class="var">P</span>, <span class="var">n</span>)
+
+<span class="kw">def</span> <span class="fn">steady_state</span>(<span class="var">P</span>):
+    <span class="str">"""Compute steady-state distribution via eigendecomposition."""</span>
+    <span class="var">eigenvalues</span>, <span class="var">eigenvectors</span> <span class="op">=</span> <span class="var">np</span><span class="op">.</span><span class="var">linalg</span><span class="op">.</span><span class="fn">eig</span>(<span class="var">P</span><span class="op">.</span><span class="var">T</span>)
+    <span class="cm"># Eigenvector for eigenvalue = 1</span>
+    <span class="var">ss</span> <span class="op">=</span> <span class="var">np</span><span class="op">.</span><span class="fn">real</span>(<span class="var">eigenvectors</span>[:, <span class="var">np</span><span class="op">.</span><span class="fn">argmax</span>(<span class="var">eigenvalues</span><span class="op">.</span><span class="fn">real</span>)])
+    <span class="kw">return</span> <span class="var">ss</span> <span class="op">/</span> <span class="var">ss</span><span class="op">.</span><span class="fn">sum</span>()
+
+<span class="cm"># Transition Matrix: Weather Model
+# States: [Sunny=0, Cloudy=1, Rainy=2]</span>
+<span class="var">P</span> <span class="op">=</span> <span class="var">np</span><span class="op">.</span><span class="fn">array</span>([
+    [<span class="num">0.7</span>, <span class="num">0.2</span>, <span class="num">0.1</span>],  <span class="cm"># From Sunny</span>
+    [<span class="num">0.3</span>, <span class="num">0.4</span>, <span class="num">0.3</span>],  <span class="cm"># From Cloudy</span>
+    [<span class="num">0.2</span>, <span class="num">0.3</span>, <span class="num">0.5</span>]   <span class="cm"># From Rainy</span>
+])
+<span class="var">states</span> <span class="op">=</span> [<span class="str">'Sunny'</span>, <span class="str">'Cloudy'</span>, <span class="str">'Rainy'</span>]
+
+<span class="fn">print</span>(<span class="str">"One-Step Transition Matrix P:\n"</span>, <span class="var">P</span>)
+
+<span class="cm"># Compute and display n-step matrices</span>
+<span class="kw">for</span> <span class="var">n</span> <span class="kw">in</span> [<span class="num">1</span>, <span class="num">2</span>, <span class="num">5</span>, <span class="num">10</span>, <span class="num">50</span>]:
+    <span class="var">Pn</span> <span class="op">=</span> <span class="fn">n_step_transition</span>(<span class="var">P</span>, <span class="var">n</span>)
+    <span class="fn">print</span>(<span class="str">f"\n{n}-Step Transition Matrix P^{n}:\n"</span>, <span class="var">np</span><span class="op">.</span><span class="fn">round</span>(<span class="var">Pn</span>, <span class="num">6</span>))
+
+<span class="cm"># Steady-State Distribution</span>
+<span class="var">pi</span> <span class="op">=</span> <span class="fn">steady_state</span>(<span class="var">P</span>)
+<span class="fn">print</span>(<span class="str">"\nSteady-State Distribution:"</span>)
+<span class="kw">for</span> <span class="var">s</span>, <span class="var">prob</span> <span class="kw">in</span> <span class="fn">zip</span>(<span class="var">states</span>, <span class="var">pi</span>):
+    <span class="fn">print</span>(<span class="str">f"  P({s}) = {prob:.4f}"</span>)
+
+<span class="cm"># State probability evolution from initial state Sunny</span>
+<span class="var">initial</span> <span class="op">=</span> <span class="var">np</span><span class="op">.</span><span class="fn">array</span>([<span class="num">1.0</span>, <span class="num">0.0</span>, <span class="num">0.0</span>])
+<span class="var">steps</span> <span class="op">=</span> <span class="num">20</span>
+<span class="var">probs_over_time</span> <span class="op">=</span> [<span class="var">initial</span>]
+<span class="kw">for</span> <span class="var">_</span> <span class="kw">in</span> <span class="fn">range</span>(<span class="var">steps</span>):
+    <span class="var">probs_over_time</span><span class="op">.</span><span class="fn">append</span>(<span class="var">probs_over_time</span>[<span class="op">-</span><span class="num">1</span>] <span class="op">@</span> <span class="var">P</span>)
+
+<span class="var">probs_arr</span> <span class="op">=</span> <span class="var">np</span><span class="op">.</span><span class="fn">array</span>(<span class="var">probs_over_time</span>)
+<span class="var">plt</span><span class="op">.</span><span class="fn">figure</span>(<span class="var">figsize</span><span class="op">=</span>(<span class="num">10</span>, <span class="num">5</span>))
+<span class="kw">for</span> <span class="var">i</span>, <span class="var">s</span> <span class="kw">in</span> <span class="fn">enumerate</span>(<span class="var">states</span>):
+    <span class="var">plt</span><span class="op">.</span><span class="fn">plot</span>(<span class="var">probs_arr</span>[:, <span class="var">i</span>], <span class="var">marker</span><span class="op">=</span><span class="str">'o'</span>, <span class="var">markersize</span><span class="op">=</span><span class="num">4</span>, <span class="var">label</span><span class="op">=</span><span class="var">s</span>)
+<span class="var">plt</span><span class="op">.</span><span class="fn">axhline</span>(<span class="var">y</span><span class="op">=</span><span class="var">pi</span>[<span class="num">0</span>], <span class="var">color</span><span class="op">=</span><span class="str">'r'</span>, <span class="var">linestyle</span><span class="op">=</span><span class="str">'--'</span>, <span class="var">alpha</span><span class="op">=</span><span class="num">0.4</span>, <span class="var">label</span><span class="op">=</span><span class="str">'Steady State'</span>)
+<span class="var">plt</span><span class="op">.</span><span class="fn">xlabel</span>(<span class="str">'Step n'</span>)
+<span class="var">plt</span><span class="op">.</span><span class="fn">ylabel</span>(<span class="str">'Probability'</span>)
+<span class="var">plt</span><span class="op">.</span><span class="fn">title</span>(<span class="str">'Markov Chain: State Probabilities over Steps (starting from Sunny)'</span>)
+<span class="var">plt</span><span class="op">.</span><span class="fn">legend</span>()
+<span class="var">plt</span><span class="op">.</span><span class="fn">show</span>()</pre>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ═══════════════════════ PRACTICAL 5 ═══════════════════════ -->
+  <div class="practical" id="p5">
+    <div class="prac-header">
+      <div class="prac-num">P·05</div>
+      <div class="prac-meta">
+        <h2>Correlation & Regression Analysis</h2>
+        <div class="hours">Duration <span>6 Hours</span></div>
+      </div>
+    </div>
+    <div class="sub-list">
+
+      <!-- 5C -->
+      <div class="sub-prac">
+        <div class="sub-header" onclick="toggle(this)">
+          <span class="sub-tag tag-c">5C</span>
+          <span class="sub-title">Simple Linear Regression (from Dataset)</span>
+          <span class="chevron">▶</span>
+        </div>
+        <div class="sub-body">
+          <div class="code-wrap">
+            <div class="code-bar">
+              <div class="code-bar-left">
+                <div class="dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+                <span class="lang-label">Python</span>
+              </div>
+              <button class="copy-btn" onclick="copyCode(this)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                Copy
+              </button>
+            </div>
+<pre><span class="imp">import</span> <span class="var">numpy</span> <span class="imp">as</span> <span class="var">np</span>
+<span class="imp">import</span> <span class="var">matplotlib.pyplot</span> <span class="imp">as</span> <span class="var">plt</span>
+<span class="imp">from</span> <span class="var">scipy</span> <span class="imp">import</span> <span class="var">stats</span>
+<span class="imp">from</span> <span class="var">sklearn.datasets</span> <span class="imp">import</span> <span class="fn">fetch_california_housing</span>
+<span class="imp">from</span> <span class="var">sklearn.linear_model</span> <span class="imp">import</span> <span class="cls">LinearRegression</span>
+<span class="imp">from</span> <span class="var">sklearn.metrics</span> <span class="imp">import</span> <span class="var">mean_squared_error</span>, <span class="var">r2_score</span>
+
+<span class="cm"># Load real dataset (California Housing)</span>
+<span class="var">housing</span> <span class="op">=</span> <span class="fn">fetch_california_housing</span>()
+<span class="var">X_full</span> <span class="op">=</span> <span class="var">housing</span><span class="op">.</span><span class="var">data</span>[:, <span class="num">0</span>]   <span class="cm"># MedInc (Median Income)</span>
+<span class="var">y</span> <span class="op">=</span> <span class="var">housing</span><span class="op">.</span><span class="var">target</span>             <span class="cm"># Median House Value ($100k)</span>
+
+<span class="cm"># Use only first 500 points for clarity</span>
+<span class="var">X</span> <span class="op">=</span> <span class="var">X_full</span>[:<span class="num">500</span>]
+<span class="var">y</span> <span class="op">=</span> <span class="var">y</span>[:<span class="num">500</span>]
+
+<span class="cm"># ── Method 1: Manual using NumPy (Normal Equations) ──</span>
+<span class="var">X_mean</span>, <span class="var">y_mean</span> <span class="op">=</span> <span class="var">np</span><span class="op">.</span><span class="fn">mean</span>(<span class="var">X</span>), <span class="var">np</span><span class="op">.</span><span class="fn">mean</span>(<span class="var">y</span>)
+<span class="var">b1</span> <span class="op">=</span> <span class="var">np</span><span class="op">.</span><span class="fn">sum</span>((<span class="var">X</span> <span class="op">-</span> <span class="var">X_mean</span>) <span class="op">*</span> (<span class="var">y</span> <span class="op">-</span> <span class="var">y_mean</span>)) <span class="op">/</span> <span class="var">np</span><span class="op">.</span><span class="fn">sum</span>((<span class="var">X</span> <span class="op">-</span> <span class="var">X_mean</span>)<span class="op">**</span><span class="num">2</span>)
+<span class="var">b0</span> <span class="op">=</span> <span class="var">y_mean</span> <span class="op">-</span> <span class="var">b1</span> <span class="op">*</span> <span class="var">X_mean</span>
+<span class="var">y_pred_manual</span> <span class="op">=</span> <span class="var">b0</span> <span class="op">+</span> <span class="var">b1</span> <span class="op">*</span> <span class="var">X</span>
+
+<span class="fn">print</span>(<span class="str">"═" * 45</span>)
+<span class="fn">print</span>(<span class="str">"    SIMPLE LINEAR REGRESSION (Manual)"</span>)
+<span class="fn">print</span>(<span class="str">"═" * 45</span>)
+<span class="fn">print</span>(<span class="str">f"  Intercept (β₀) : {b0:.4f}"</span>)
+<span class="fn">print</span>(<span class="str">f"  Slope (β₁)     : {b1:.4f}"</span>)
+<span class="fn">print</span>(<span class="str">f"  Equation       : y = {b0:.4f} + {b1:.4f}·x"</span>)
+
+<span class="cm"># ── Evaluation Metrics ──</span>
+<span class="var">ss_res</span> <span class="op">=</span> <span class="var">np</span><span class="op">.</span><span class="fn">sum</span>((<span class="var">y</span> <span class="op">-</span> <span class="var">y_pred_manual</span>)<span class="op">**</span><span class="num">2</span>)
+<span class="var">ss_tot</span> <span class="op">=</span> <span class="var">np</span><span class="op">.</span><span class="fn">sum</span>((<span class="var">y</span> <span class="op">-</span> <span class="var">y_mean</span>)<span class="op">**</span><span class="num">2</span>)
+<span class="var">r2</span> <span class="op">=</span> <span class="num">1</span> <span class="op">-</span> (<span class="var">ss_res</span> <span class="op">/</span> <span class="var">ss_tot</span>)
+<span class="var">mse</span> <span class="op">=</span> <span class="var">np</span><span class="op">.</span><span class="fn">mean</span>((<span class="var">y</span> <span class="op">-</span> <span class="var">y_pred_manual</span>)<span class="op">**</span><span class="num">2</span>)
+<span class="var">rmse</span> <span class="op">=</span> <span class="var">np</span><span class="op">.</span><span class="fn">sqrt</span>(<span class="var">mse</span>)
+<span class="var">corr</span>, <span class="var">_</span> <span class="op">=</span> <span class="var">stats</span><span class="op">.</span><span class="fn">pearsonr</span>(<span class="var">X</span>, <span class="var">y</span>)
+
+<span class="fn">print</span>(<span class="str">f"\n  R² Score       : {r2:.4f}"</span>)
+<span class="fn">print</span>(<span class="str">f"  MSE            : {mse:.4f}"</span>)
+<span class="fn">print</span>(<span class="str">f"  RMSE           : {rmse:.4f}"</span>)
+<span class="fn">print</span>(<span class="str">f"  Pearson r      : {corr:.4f}"</span>)
+<span class="fn">print</span>(<span class="str">"═" * 45</span>)
+
+<span class="cm"># ── Plotting ──</span>
+<span class="var">fig</span>, <span class="var">axes</span> <span class="op">=</span> <span class="var">plt</span><span class="op">.</span><span class="fn">subplots</span>(<span class="num">1</span>, <span class="num">2</span>, <span class="var">figsize</span><span class="op">=</span>(<span class="num">13</span>, <span class="num">5</span>))
+
+<span class="cm"># Scatter + regression line</span>
+<span class="var">axes</span>[<span class="num">0</span>]<span class="op">.</span><span class="fn">scatter</span>(<span class="var">X</span>, <span class="var">y</span>, <span class="var">alpha</span><span class="op">=</span><span class="num">0.4</span>, <span class="var">s</span><span class="op">=</span><span class="num">20</span>, <span class="var">color</span><span class="op">=</span><span class="str">'steelblue'</span>, <span class="var">label</span><span class="op">=</span><span class="str">'Data'</span>)
+<span class="var">axes</span>[<span class="num">0</span>]<span class="op">.</span><span class="fn">plot</span>(<span class="fn">sorted</span>(<span class="var">X</span>),
+            [<span class="var">b0</span> <span class="op">+</span> <span class="var">b1</span> <span class="op">*</span> <span class="var">xi</span> <span class="kw">for</span> <span class="var">xi</span> <span class="kw">in</span> <span class="fn">sorted</span>(<span class="var">X</span>)],
+            <span class="str">'r-'</span>, <span class="var">linewidth</span><span class="op">=</span><span class="num">2</span>, <span class="var">label</span><span class="op">=</span><span class="str">f'Fit: y={b0:.2f}+{b1:.2f}x'</span>)
+<span class="var">axes</span>[<span class="num">0</span>]<span class="op">.</span><span class="fn">set_xlabel</span>(<span class="str">'Median Income (×$10k)'</span>)
+<span class="var">axes</span>[<span class="num">0</span>]<span class="op">.</span><span class="fn">set_ylabel</span>(<span class="str">'House Value (×$100k)'</span>)
+<span class="var">axes</span>[<span class="num">0</span>]<span class="op">.</span><span class="fn">set_title</span>(<span class="str">f'Simple Linear Regression (R²={r2:.3f})'</span>)
+<span class="var">axes</span>[<span class="num">0</span>]<span class="op">.</span><span class="fn">legend</span>()
+
+<span class="cm"># Residual plot</span>
+<span class="var">residuals</span> <span class="op">=</span> <span class="var">y</span> <span class="op">-</span> <span class="var">y_pred_manual</span>
+<span class="var">axes</span>[<span class="num">1</span>]<span class="op">.</span><span class="fn">scatter</span>(<span class="var">y_pred_manual</span>, <span class="var">residuals</span>, <span class="var">alpha</span><span class="op">=</span><span class="num">0.4</span>, <span class="var">s</span><span class="op">=</span><span class="num">15</span>, <span class="var">color</span><span class="op">=</span><span class="str">'purple'</span>)
+<span class="var">axes</span>[<span class="num">1</span>]<span class="op">.</span><span class="fn">axhline</span>(<span class="num">0</span>, <span class="var">color</span><span class="op">=</span><span class="str">'red'</span>, <span class="var">linewidth</span><span class="op">=</span><span class="num">1.5</span>, <span class="var">linestyle</span><span class="op">=</span><span class="str">'--'</span>)
+<span class="var">axes</span>[<span class="num">1</span>]<span class="op">.</span><span class="fn">set_xlabel</span>(<span class="str">'Fitted Values'</span>)
+<span class="var">axes</span>[<span class="num">1</span>]<span class="op">.</span><span class="fn">set_ylabel</span>(<span class="str">'Residuals'</span>)
+<span class="var">axes</span>[<span class="num">1</span>]<span class="op">.</span><span class="fn">set_title</span>(<span class="str">'Residual Plot'</span>)
+
+<span class="var">plt</span><span class="op">.</span><span class="fn">tight_layout</span>()
+<span class="var">plt</span><span class="op">.</span><span class="fn">show</span>()</pre>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ═══════════════════════ PRACTICAL 6 ═══════════════════════ -->
+  <div class="practical" id="p6">
+    <div class="prac-header">
+      <div class="prac-num">P·06</div>
+      <div class="prac-meta">
+        <h2>Numerical Methods</h2>
+        <div class="hours">Duration <span>6 Hours</span></div>
+      </div>
+    </div>
+    <div class="sub-list">
+
+      <!-- 6A -->
+      <div class="sub-prac">
+        <div class="sub-header" onclick="toggle(this)">
+          <span class="sub-tag tag-a">6A</span>
+          <span class="sub-title">Lagrange's Interpolation Method</span>
+          <span class="chevron">▶</span>
+        </div>
+        <div class="sub-body">
+          <div class="code-wrap">
+            <div class="code-bar">
+              <div class="code-bar-left">
+                <div class="dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+                <span class="lang-label">Python</span>
+              </div>
+              <button class="copy-btn" onclick="copyCode(this)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                Copy
+              </button>
+            </div>
+<pre><span class="imp">import</span> <span class="var">numpy</span> <span class="imp">as</span> <span class="var">np</span>
+<span class="imp">import</span> <span class="var">matplotlib.pyplot</span> <span class="imp">as</span> <span class="var">plt</span>
+
+<span class="kw">def</span> <span class="fn">lagrange_interpolation</span>(<span class="var">x_points</span>, <span class="var">y_points</span>, <span class="var">x</span>):
+    <span class="str">"""
+    Lagrange Interpolation: computes P(x).
+    P(x) = Σ [ y_i * L_i(x) ]
+    where L_i(x) = Π [ (x - x_j) / (x_i - x_j) ] for j ≠ i
+    """</span>
+    <span class="var">n</span> <span class="op">=</span> <span class="fn">len</span>(<span class="var">x_points</span>)
+    <span class="var">result</span> <span class="op">=</span> <span class="num">0.0</span>
+
+    <span class="kw">for</span> <span class="var">i</span> <span class="kw">in</span> <span class="fn">range</span>(<span class="var">n</span>):
+        <span class="cm"># Compute L_i(x)</span>
+        <span class="var">L_i</span> <span class="op">=</span> <span class="num">1.0</span>
+        <span class="kw">for</span> <span class="var">j</span> <span class="kw">in</span> <span class="fn">range</span>(<span class="var">n</span>):
+            <span class="kw">if</span> <span class="var">j</span> <span class="op">!=</span> <span class="var">i</span>:
+                <span class="var">L_i</span> <span class="op">*=</span> (<span class="var">x</span> <span class="op">-</span> <span class="var">x_points</span>[<span class="var">j</span>]) <span class="op">/</span> (<span class="var">x_points</span>[<span class="var">i</span>] <span class="op">-</span> <span class="var">x_points</span>[<span class="var">j</span>])
+        <span class="var">result</span> <span class="op">+=</span> <span class="var">y_points</span>[<span class="var">i</span>] <span class="op">*</span> <span class="var">L_i</span>
+
+    <span class="kw">return</span> <span class="var">result</span>
+
+<span class="cm"># Given data points</span>
+<span class="var">x_data</span> <span class="op">=</span> <span class="var">np</span><span class="op">.</span><span class="fn">array</span>([<span class="num">0</span>, <span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>, <span class="num">4</span>], <span class="var">dtype</span><span class="op">=</span><span class="fn">float</span>)
+<span class="var">y_data</span> <span class="op">=</span> <span class="var">np</span><span class="op">.</span span class="fn">array</span>([<span class="num">1</span>, <span class="num">4</span>, <span class="num">9</span>, <span class="num">16</span>, <span class="num">25</span>], <span class="var">dtype</span><span class="op">=</span><span class="fn">float</span>)  <span class="cm"># y = (x+1)^2</span>
+
+<span class="fn">print</span>(<span class="str">"Data Points:"</span>)
+<span class="fn">print</span>(<span class="str">f"  x = {x_data}"</span>)
+<span class="fn">print</span>(<span class="str">f"  y = {y_data}"</span>)
+
+<span class="cm"># Interpolate at specific points</span>
+<span class="var">test_points</span> <span class="op">=</span> [<span class="num">0.5</span>, <span class="num">1.5</span>, <span class="num">2.5</span>, <span class="num">3.5</span>]
+<span class="fn">print</span>(<span class="str">"\nInterpolated Values:"</span>)
+<span class="kw">for</span> <span class="var">xp</span> <span class="kw">in</span> <span class="var">test_points</span>:
+    <span class="var">yp</span> <span class="op">=</span> <span class="fn">lagrange_interpolation</span>(<span class="var">x_data</span>, <span class="var">y_data</span>, <span class="var">xp</span>)
+    <span class="var">actual</span> <span class="op">=</span> (<span class="var">xp</span> <span class="op">+</span> <span class="num">1</span>)<span class="op">**</span><span class="num">2</span>
+    <span class="fn">print</span>(<span class="str">f"  x={xp}: P(x) = {yp:.4f} | Actual = {actual:.4f} | Error = {abs(yp-actual):.6f}"</span>)
+
+<span class="cm"># Vectorize for plotting</span>
+<span class="var">lagrange_vec</span> <span class="op">=</span> <span class="var">np</span><span class="op">.</span><span class="fn">vectorize</span>(<span class="kw">lambda</span> <span class="var">x</span>: <span class="fn">lagrange_interpolation</span>(<span class="var">x_data</span>, <span class="var">y_data</span>, <span class="var">x</span>))
+<span class="var">x_plot</span> <span class="op">=</span> <span class="var">np</span><span class="op">.</span><span class="fn">linspace</span>(<span class="num">0</span>, <span class="num">4</span>, <span class="num">200</span>)
+<span class="var">y_interp</span> <span class="op">=</span> <span class="fn">lagrange_vec</span>(<span class="var">x_plot</span>)
+<span class="var">y_actual</span> <span class="op">=</span> (<span class="var">x_plot</span> <span class="op">+</span> <span class="num">1</span>)<span class="op">**</span><span class="num">2</span>
+
+<span class="var">plt</span><span class="op">.</span><span class="fn">figure</span>(<span class="var">figsize</span><span class="op">=</span>(<span class="num">10</span>, <span class="num">5</span>))
+<span class="var">plt</span><span class="op">.</span><span class="fn">plot</span>(<span class="var">x_plot</span>, <span class="var">y_interp</span>, <span class="str">'b-'</span>, <span class="var">linewidth</span><span class="op">=</span><span class="num">2</span>, <span class="var">label</span><span class="op">=</span><span class="str">'Lagrange Polynomial'</span>)
+<span class="var">plt</span><span class="op">.</span><span class="fn">plot</span>(<span class="var">x_plot</span>, <span class="var">y_actual</span>, <span class="str">'g--'</span>, <span class="var">linewidth</span><span class="op">=</span><span class="num">1.5</span>, <span class="var">label</span><span class="op">=</span><span class="str">'True Function: (x+1)²'</span>)
+<span class="var">plt</span><span class="op">.</span><span class="fn">scatter</span>(<span class="var">x_data</span>, <span class="var">y_data</span>, <span class="var">color</span><span class="op">=</span><span class="str">'red'</span>, <span class="var">s</span><span class="op">=</span><span class="num">80</span>, <span class="var">zorder</span><span class="op">=</span><span class="num">5</span>, <span class="var">label</span><span class="op">=</span><span class="str">'Data Points'</span>)
+<span class="var">plt</span><span class="op">.</span><span class="fn">xlabel</span>(<span class="str">'x'</span>)
+<span class="var">plt</span><span class="op">.</span><span class="fn">ylabel</span>(<span class="str">'y'</span>)
+<span class="var">plt</span><span class="op">.</span><span class="fn">title</span>(<span class="str">"Lagrange Interpolation vs True Function"</span>)
+<span class="var">plt</span><span class="op">.</span><span class="fn">legend</span>()
+<span class="var">plt</span><span class="op">.</span><span class="fn">grid</span>(<span class="kw">True</span>, <span class="var">alpha</span><span class="op">=</span><span class="num">0.3</span>)
+<span class="var">plt</span><span class="op">.</span><span class="fn">show</span>()
+
+<span class="cm"># Also demonstrate with scipy for verification</span>
+<span class="imp">from</span> <span class="var">scipy.interpolate</span> <span class="imp">import</span> <span class="cls">lagrange</span>
+<span class="var">poly</span> <span class="op">=</span> <span class="fn">lagrange</span>(<span class="var">x_data</span>, <span class="var">y_data</span>)
+<span class="fn">print</span>(<span class="str">"\nSciPy Lagrange polynomial coefficients:"</span>)
+<span class="fn">print</span>(<span class="str">"  P(x) = "</span>, <span class="var">np</span><span class="op">.</span><span class="fn">poly1d</span>(<span class="var">poly</span>))</pre>
+          </div>
+          <div class="output-wrap">
+            <div class="output-label">Sample Output</div>
+            <div class="output-box">Interpolated Values:
+  x=0.5: P(x) = 2.2500 | Actual = 2.2500 | Error = 0.000000
+  x=1.5: P(x) = 6.2500 | Actual = 6.2500 | Error = 0.000000
+  x=2.5: P(x) = 12.2500| Actual = 12.2500| Error = 0.000000
+  x=3.5: P(x) = 20.2500| Actual = 20.2500| Error = 0.000000</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  Built for <span>MIT AOE · SY B.Tech Software Engineering</span> &nbsp;·&nbsp; Applied Mathematics Lab &nbsp;·&nbsp; Python 3.x
+</footer>
+
+<script>
+  function toggle(header) {
+    const sub = header.closest('.sub-prac');
+    sub.classList.toggle('open');
+  }
+
+  function copyCode(btn) {
+    const pre = btn.closest('.code-wrap').querySelector('pre');
+    const text = pre.innerText || pre.textContent;
+    navigator.clipboard.writeText(text).then(() => {
+      btn.classList.add('copied');
+      btn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="12" height="12"><polyline points="20 6 9 17 4 12"/></svg> Copied!`;
+      setTimeout(() => {
+        btn.classList.remove('copied');
+        btn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="12" height="12"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy`;
+      }, 2000);
+    }).catch(() => {
+      // Fallback for older browsers
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      btn.textContent = '✓ Copied!';
+      setTimeout(() => { btn.textContent = 'Copy'; }, 2000);
+    });
+  }
+
+  // Highlight active nav link on scroll
+  const practicals = document.querySelectorAll('.practical');
+  const navLinks = document.querySelectorAll('.nav-inner a');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        navLinks.forEach(l => l.style.color = '');
+        const active = document.querySelector(`.nav-inner a[href="#${entry.target.id}"]`);
+        if (active) { active.style.color = 'var(--accent)'; active.style.borderBottomColor = 'var(--accent)'; }
+      }
+    });
+  }, { threshold: 0.3 });
+  practicals.forEach(p => observer.observe(p));
+</script>
+</body>
+</html>
